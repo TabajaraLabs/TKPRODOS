@@ -28,8 +28,12 @@ Este repositório contém:
 - o registro das descobertas técnicas (inclusive os becos sem saída), para que o trabalho possa ser
   conferido, reproduzido e continuado.
 
-**Este repositório NÃO contém o ProDOS nem nenhuma imagem do ProDOS.** O ProDOS é © Apple Computer, Inc.
-Você precisa baixar a imagem original você mesmo (veja [Como usar](#5-como-usar)).
+**Imagens e ROMs incluídas (por decisão e sob responsabilidade do mantenedor):** a pasta `imagens/` traz a
+`ProDOS_2_4_3.po` original e a `TKProdos_v1.20.po` já remendada; a pasta `roms/` traz a ROM do TK2000
+(`TK2000-I-II.rom`) e a ROM P5 do Disk II (`DISKII_P5_341-0027.bin`), usadas nos testes do emulador; `telas/` tem
+capturas de tela do emulador. Esses arquivos pertencem a seus respectivos titulares (Apple, Microdigital) e
+**não** estão cobertos por nenhuma licença deste projeto — veja [§17](#17-licença-direitos-e-créditos). O ProDOS
+2.4.3 também pode ser baixado do site oficial em <https://prodos8.com/releases/prodos-243/>.
 
 ---
 
@@ -654,6 +658,13 @@ TKPRODOS/
 ├── README.pdf                    (cópia em PDF)
 ├── patcher/
 │   └── patch_prodos_v1.21.py     (gera a imagem TKProdos a partir da ProDOS 2.4.3 original)
+├── imagens/
+│   ├── ProDOS_2_4_3.po           (imagem original, intacta)
+│   └── TKProdos_v1.20.po         (imagem remendada e testada no emulador; contém também os programas de exemplo do ProDOS)
+├── roms/
+│   ├── TK2000-I-II.rom           (ROM de 16 KB do TK2000)
+│   └── DISKII_P5_341-0027.bin    (ROM P5 do Disk II, 16 setores)
+├── telas/                        (capturas de tela do emulador)
 └── docs/
     ├── Viabilidade_ProDOS_TK2000_v1.06.md / .pdf   (estudo de viabilidade e primeiros testes)
     └── Viabilidade_ProDOS_TK2000_v1.11.md / .pdf   (registro das descobertas e do estado atual)
@@ -683,8 +694,10 @@ O **emulador** e suas ferramentas de depuração estão no repositório <https:/
 ## 17. Licença, direitos e créditos
 
 - **ProDOS** © Apple Computer, Inc.; a versão 2.4.3 é mantida por John Brooks e distribuída em
-  <https://prodos8.com>. **Este repositório não distribui o ProDOS.** Quem usar o patcher deve obter a imagem
-  original por conta própria.
+  <https://prodos8.com>. **As imagens e ROMs incluídas neste repositório (`imagens/`, `roms/`) são de terceiros
+  (Apple, Microdigital, e os programas de exemplo da imagem do ProDOS) e foram incluídas por decisão e sob
+  responsabilidade do mantenedor.** Elas não estão cobertas por qualquer licença deste projeto; se você for o
+  titular de algum desses direitos e quiser a remoção, abra uma *issue*.
 - **Emulador de TK2000** © 2024 FBLabs (Fábio Belavenuto), GPL — base do emulador usado nos testes. Os
   créditos foram integralmente mantidos no fork.
 - **Patcher, rotinas de guarda e documentação:** trabalho do projeto Tabajara Labs
