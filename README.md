@@ -205,6 +205,19 @@ parcial confiável — nesse caso a imagem de origem não é a 2.4.3 original.
 Para conferir que você obteve a mesma imagem que foi testada no emulador, o resultado é determinístico
 (ver `docs/`).
 
+### 5.1.1 Formato `.dsk` (ordem de setores DOS 3.3)
+
+Algumas ferramentas e emuladores de Disk II (inclusive o portal/gravador usado com o TK2000) só aceitam `.dsk`.
+A imagem `imagens/TKProdos_v1.22.dsk` é **exatamente a mesma imagem** em ordem de setores DOS 3.3 (o conteúdo não
+muda, só a ordem dos 16 setores de cada trilha). Para gerar você mesmo:
+
+```bash
+python3 patcher/po2dsk.py TKProdos.po TKProdos.dsk    # .po -> .dsk (e .dsk -> .po, pela extensão da origem)
+```
+
+Conferências feitas: a conversão ida-e-volta devolve o `.po` idêntico, e o emulador dá boot idêntico (mesmos
+ciclos e mesmo estado final) com o `.po` e com o `.dsk`.
+
 ### 5.2 Testar no emulador (recomendado)
 
 Compile o emulador do fork (há uma versão sem janela, `tk2000cli`, em `headless/`) e rode:
@@ -688,10 +701,12 @@ TKPRODOS/
 ├── README.md                     (este arquivo)
 ├── README.pdf                    (cópia em PDF)
 ├── patcher/
+│   ├── po2dsk.py                 (converte .po <-> .dsk; origem -> destino)
 │   ├── patch_prodos_v1.22.py     (gera a imagem TKProdos a partir da ProDOS 2.4.3 original)
 │   └── arquivo/                  (versões anteriores)
 ├── imagens/
 │   ├── ProDOS_2_4_3.po           (imagem original, intacta)
+│   ├── TKProdos_v1.22.dsk        (mesma imagem em ordem de setores DOS 3.3, para quem só aceita .dsk)
 │   ├── TKProdos_v1.22.po         (imagem remendada e testada no emulador; contém também os programas de exemplo do ProDOS)
 │   └── arquivo/                  (imagens anteriores)
 ├── roms/
