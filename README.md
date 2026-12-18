@@ -21,7 +21,7 @@ original do TK2000: o ProDOS roda na RAM plana de 64 KB, **sem usar a expansão 
 
 Este repositório contém:
 
-- o **patcher** (`patcher/patch_prodos_v1.21.py`), que transforma uma imagem `.po` original do ProDOS 2.4.3 em
+- o **patcher** (`patcher/patch_prodos_v1.22.py`), que transforma uma imagem `.po` original do ProDOS 2.4.3 em
   uma imagem TKProdos;
 - a **documentação completa** de como o porte foi feito, o que cada remendo faz e por quê
   (este README e `docs/`);
@@ -81,7 +81,7 @@ capturas de tela do emulador. Esses arquivos pertencem a seus respectivos titula
 
 Legenda: ✅ verificado em emulador · ⚠️ parcialmente verificado · ❌ não verificado · 🚫 fora do escopo
 
-**Versão atual do patcher:** `v1.21` (gera uma imagem byte a byte idêntica à da v1.20, que foi a testada).
+**Versão atual do patcher:** `v1.22` (corrige o "lixo" na tela após o boot, ver [§6.15](#615-lixo-na-tela-após-o-boot-v122)). As versões anteriores ficam em `patcher/arquivo/` e `imagens/arquivo/`.
 
 ---
 
@@ -195,7 +195,7 @@ fica coberto por ela; por isso o MLI **liga a RAM** (`$C05B`) ao entrar e **reli
 ```bash
 # 1) baixe ProDOS_2_4_3.po de https://prodos8.com/releases/prodos-243/
 # 2) gere a imagem (ordem: ORIGEM  DESTINO)
-python3 patcher/patch_prodos_v1.21.py ProDOS_2_4_3.po TKProdos.po
+python3 patcher/patch_prodos_v1.22.py ProDOS_2_4_3.po TKProdos.po
 ```
 
 A saída lista cada remendo aplicado (`ok ENDEREÇO descrição`). Se algum remendo não encontrar os bytes
@@ -395,6 +395,34 @@ mensagem de erro do kernel `ProDOS Error = $` virou `TKProdos Err = $` (mesmo co
 por isso é seguro). O banner "PRODOS BASIC 1.7" está desligado pelo remendo do §6.10, e o arquivo `PRODOS`
 mantém o nome por exigência do boot.
 
+### 6.15 Lixo na tela após o boot (v1.22)
+
+**Relato (hardware real, 18/12/2026):** o porte funcionou, mas a tela ficou cheia de "lixo" colorido.
+
+**Causa (reproduzida no emulador olhando o vídeo, `tk2000cli --screen`):** o texto do TK2000 é desenhado na página
+gráfica `$2000–$3FFF`, que é exatamente onde o `PRODOS` e o `BASIC.SYSTEM` foram carregados do disco. No Apple II+ o
+texto fica em `$0400` e nada precisa ser limpo em `$2000`; aqui, os remendos da §6.10 tiraram os `HOME` do carregador
+(eles apagavam o próprio carregador) e **nada mais limpava a tela**: o código e os dados do boot ficavam à mostra
+como pontos coloridos. (Nos testes anteriores eu só olhava o texto do console do emulador, que não mostra isso.)
+Ao rolar a tela com alguns `CATALOG`, o lixo ia sumindo, o que confirma a causa.
+
+**Por que não bastava um `HOME`:** o carregador em `$2000–$23FF` ainda é usado **depois** da partida a frio do
+BASIC. O gancho de saída (`$20D4`) espera o primeiro `>` para instalar os ganchos definitivos, e o gancho de teclado
+(`$2209`) injeta um RETURN na primeira leitura de tecla. Um `HOME` antes disso derruba o sistema (testado: tela
+preta e laço de `BRK`).
+
+**Solução (v1.22):** o bloco do banner, que é código morto desde a v1.18, passa a copiar para `$0300` (página 3,
+livre no TK2000) uma rotina de 14 bytes: `TXA PHA TYA PHA JSR $FC58 PLA TAY PLA TAX LDA #$8D RTS`. O fim do gancho
+de teclado `$2209` (`LDA #$8D / RTS`) vira `JMP $0300`. Assim, na primeira leitura de tecla, depois que o carregador
+cumpriu seu papel, a tela é apagada (HOME da ROM) e tudo volta como antes, com A=`$8D`, X e Y preservados.
+
+**Teste (emulador):** tela limpa no primeiro prompt (`telas/tela_v1.22_a.png`); depois de dois `CAT` que rolam a
+tela, `PRINT 6*7` responde `42` (`telas/tela_v1.22_b.png`). Antes: `telas/tela_boot_lixo_v1.01.png`.
+
+**Limitações novas:** a página 3 (`$0300–$030D`) passa a ser usada no boot; e os caminhos que reentram no
+carregador depois do boot (`JMP $20A8`, usado por comandos que reinicializam o BASIC) dependem de código que agora
+é apagado — não foram testados.
+
 ---
 
 ## 7. Catálogo completo dos remendos
@@ -467,6 +495,9 @@ saída   @ $D920:  PHP  PHA
 | `+25C1` | `JMP $FF69` → `JMP $FF61` | MONZ do TK2000 |
 | `+006C` (6 bytes) | `JSR $FB2F / JSR $FC58` → `NOP`×6 | INIT e HOME no carregador apagariam o próprio carregador |
 | `+0198` | `LDA $2236` → `LDA #$01` | pula o banner (que rolava a tela sobre o código) |
+| `+019B` | `D0 24` → `EA EA` | (v1.22) o bloco do banner passa a executar |
+| `+019D` (28 bytes) | código do banner → cópia da rotina HOME para `$0300` | (v1.22) ver §6.15 |
+| `+0217` | `A9 8D 60` → `4C 00 03` | (v1.22) fim do gancho de teclado `$2209`: limpa a tela e retorna igual |
 
 > Os deslocamentos "≈" são aproximados nesta tabela; a lista exata está no patcher.
 
@@ -657,10 +688,12 @@ TKPRODOS/
 ├── README.md                     (este arquivo)
 ├── README.pdf                    (cópia em PDF)
 ├── patcher/
-│   └── patch_prodos_v1.21.py     (gera a imagem TKProdos a partir da ProDOS 2.4.3 original)
+│   ├── patch_prodos_v1.22.py     (gera a imagem TKProdos a partir da ProDOS 2.4.3 original)
+│   └── arquivo/                  (versões anteriores)
 ├── imagens/
 │   ├── ProDOS_2_4_3.po           (imagem original, intacta)
-│   └── TKProdos_v1.20.po         (imagem remendada e testada no emulador; contém também os programas de exemplo do ProDOS)
+│   ├── TKProdos_v1.22.po         (imagem remendada e testada no emulador; contém também os programas de exemplo do ProDOS)
+│   └── arquivo/                  (imagens anteriores)
 ├── roms/
 │   ├── TK2000-I-II.rom           (ROM de 16 KB do TK2000)
 │   └── DISKII_P5_341-0027.bin    (ROM P5 do Disk II, 16 setores)
@@ -687,7 +720,8 @@ O **emulador** e suas ferramentas de depuração estão no repositório <https:/
 | v1.18 | banner de inicialização pulado |
 | v1.19 | nome `TKProdos` na mensagem de erro |
 | v1.20 | rotinas de guarda movidas para `$D900`; `STA $D000` neutralizado — **gravação funciona** |
-| **v1.21** | idêntica à v1.20 na saída; os 128 bytes originais do segmento `$D980` passam a ser **lidos da imagem do usuário** (o patcher não embute mais nenhum trecho do ProDOS) |
+| v1.21 | idêntica à v1.20 na saída; os 128 bytes originais do segmento `$D980` passam a ser **lidos da imagem do usuário** (o patcher não embute mais nenhum trecho do ProDOS) |
+| **v1.22** | **tela limpa após o boot**: rotina de HOME copiada para `$0300` e chamada no fim do gancho de teclado `$2209` (§6.15) |
 
 ---
 
