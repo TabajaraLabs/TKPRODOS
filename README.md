@@ -772,3 +772,7 @@ O **emulador** e suas ferramentas de depuração estão no repositório <https:/
 - **`.po`** — imagem de disco em ordem de setores ProDOS (143.360 bytes para um disco de 140 KB).
 - **HGR** — gráfico de alta resolução do Apple II; no TK2000, também onde o texto é desenhado.
 - **Remendo / patch** — alteração binária byte a byte, com verificação dos bytes originais.
+
+## Licença
+
+Conteúdo original sob **CC BY‑NC 4.0**: uso livre, inclusive em outros projetos, **desde que citada a origem (Tabajara Labs)** e **sem fins comerciais**. Detalhes em [`LICENCA.md`](LICENCA.md); texto legal em `LICENSE`. Material de terceiros mantém as licenças originais.
