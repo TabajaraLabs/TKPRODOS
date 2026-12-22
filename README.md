@@ -2,14 +2,12 @@
 
 > ## ⚠️ PROJETO EXPERIMENTAL
 >
-> **O TKProdos é um trabalho em andamento e ainda NÃO foi testado em um TK2000 real.**
-> Tudo o que está descrito aqui como "funciona" foi verificado **somente em emulador** (uma versão
-> modificada do emulador de TK2000 do Fábio Belavenuto, com Disk II adicionada). Pode haver diferenças
-> de temporização, de hardware e de ROM que só aparecem na máquina de verdade.
+> **O TKProdos é um trabalho em andamento.** Em 21/12/2026 a v1.25 rodou num **TK2000 real de 64 KB**, com a
+> interface de disco MasterEMU (emulador de Disk II): boot, `CAT` e `SAVE` funcionaram. O restante foi verificado
+> **somente em emulador ou simulador**. Ainda não foi testado com uma unidade de disquete de verdade.
 >
 > - Não use em disquetes ou discos com dados que você não possa perder.
-> - Use sempre **cópias** das suas imagens. O patcher nunca altera o arquivo de origem, mas a gravação em
->   disco do TKProdos ainda não foi validada em hardware.
+> - Use sempre **cópias** das suas imagens. O patcher nunca altera o arquivo de origem.
 > - Relatos de teste em máquina real (com sucesso **ou** com falha) são muito bem-vindos — veja
 >   [Como ajudar](#14-como-ajudar-testes-em-hardware-real).
 
@@ -21,7 +19,7 @@ original do TK2000: o ProDOS roda na RAM plana de 64 KB, **sem usar a expansão 
 
 Este repositório contém:
 
-- o **patcher** (`patcher/patch_prodos_v1.22.py`), que transforma uma imagem `.po` original do ProDOS 2.4.3 em
+- o **patcher** (`patcher/patch_prodos_v1.25.py`), que transforma uma imagem `.po` original do ProDOS 2.4.3 em
   uma imagem TKProdos;
 - a **documentação completa** de como o porte foi feito, o que cada remendo faz e por quê
   (este README e `docs/`);
@@ -29,7 +27,7 @@ Este repositório contém:
   conferido, reproduzido e continuado.
 
 **Imagens e ROMs incluídas (por decisão e sob responsabilidade do mantenedor):** a pasta `imagens/` traz a
-`ProDOS_2_4_3.po` original e a `TKProdos_v1.20.po` já remendada; a pasta `roms/` traz a ROM do TK2000
+`ProDOS_2_4_3.po` original e a `TKProdos_v1.25` já remendada, em `.po` e `.dsk`; a pasta `roms/` traz a ROM do TK2000
 (`TK2000-I-II.rom`) e a ROM P5 do Disk II (`DISKII_P5_341-0027.bin`), usadas nos testes do emulador; `telas/` tem
 capturas de tela do emulador. Esses arquivos pertencem a seus respectivos titulares (Apple, Microdigital) e
 **não** estão cobertos por nenhuma licença deste projeto — veja [§17](#17-licença-direitos-e-créditos). O ProDOS
@@ -64,24 +62,24 @@ capturas de tela do emulador. Esses arquivos pertencem a seus respectivos titula
 
 | Item | Situação |
 |---|---|
-| Boot do TKProdos a partir de disco (Disk II) | ✅ no emulador · ❓ hardware real não testado |
-| Prompt do BASIC.SYSTEM (`>`) | ✅ no emulador |
-| `CATALOG` / `CAT` (blocos, datas, tamanhos corretos) | ✅ no emulador |
+| Boot do TKProdos a partir de disco (Disk II) | ✅ no emulador · ✅ TK2000 real de 64 KB (v1.25) |
+| Prompt do BASIC.SYSTEM (`>`) | ✅ no emulador · ✅ TK2000 real |
+| `CATALOG` / `CAT` (blocos, datas, tamanhos corretos) | ✅ no emulador · ✅ `CAT` no TK2000 real |
 | `PREFIX` | ✅ no emulador |
 | `BLOAD` de arquivo BIN | ✅ no emulador |
 | `BSAVE` (criar e gravar arquivo) | ✅ no emulador (depende da correção do emulador, ver §9) · ❓ hardware real |
-| `SAVE` / `NEW` / `LOAD` / `RUN` de programa BASIC | ✅ no emulador |
+| `SAVE` / `NEW` / `LOAD` / `RUN` de programa BASIC | ✅ no emulador · ✅ `SAVE` no TK2000 real · ⚠️ `RUN` mostra o rastreio de linhas (§12) |
 | `BRUN` (programa em linguagem de máquina) | ✅ no emulador (testado com um programa de 1 byte, `RTS`) |
 | `PR#0` | ⚠️ aceito sem erro; efeito na tela não conferido |
 | Programas `.SYSTEM` de terceiros (Copy II Plus, etc.) | ❌ não testados |
 | `QUIT` e retorno ao seletor | ❌ não testado (o código de QUIT foi remendado, mas nunca exercitado) |
-| Gravação de disco em hardware real | ❌ não testada |
+| Gravação de disco em hardware real | ✅ `SAVE`, com emulador de Disk II · ❌ disquete de verdade |
 | Uso da expansão de 128 KB | 🚫 de propósito não usado (rota de 64 KB) |
 | Teclado e vídeo em 80 colunas, relógio, mouse, interrupções | ❌ não tratados |
 
 Legenda: ✅ verificado em emulador · ⚠️ parcialmente verificado · ❌ não verificado · 🚫 fora do escopo
 
-**Versão atual do patcher:** `v1.22` (corrige o "lixo" na tela após o boot, ver [§6.15](#615-lixo-na-tela-após-o-boot-v122)). As versões anteriores ficam em `patcher/arquivo/` e `imagens/arquivo/`.
+**Versão atual do patcher:** `v1.25` (primeira a rodar num TK2000 real com abertura limpa, ver [§6.16](#616-o-settxt-errado-no-tk2000-físico) e [§6.17](#617-abertura-limpa-v123-a-v125)). As versões anteriores ficam em `patcher/arquivo/` e `imagens/arquivo/`.
 
 ---
 
@@ -195,7 +193,7 @@ fica coberto por ela; por isso o MLI **liga a RAM** (`$C05B`) ao entrar e **reli
 ```bash
 # 1) baixe ProDOS_2_4_3.po de https://prodos8.com/releases/prodos-243/
 # 2) gere a imagem (ordem: ORIGEM  DESTINO)
-python3 patcher/patch_prodos_v1.22.py ProDOS_2_4_3.po TKProdos.po
+python3 patcher/patch_prodos_v1.25.py ProDOS_2_4_3.po TKProdos.po
 ```
 
 A saída lista cada remendo aplicado (`ok ENDEREÇO descrição`). Se algum remendo não encontrar os bytes
@@ -208,7 +206,7 @@ Para conferir que você obteve a mesma imagem que foi testada no emulador, o res
 ### 5.1.1 Formato `.dsk` (ordem de setores DOS 3.3)
 
 Algumas ferramentas e emuladores de Disk II (inclusive o portal/gravador usado com o TK2000) só aceitam `.dsk`.
-A imagem `imagens/TKProdos_v1.22.dsk` é **exatamente a mesma imagem** em ordem de setores DOS 3.3 (o conteúdo não
+A imagem `imagens/TKProdos_v1.25.dsk` é **exatamente a mesma imagem** em ordem de setores DOS 3.3 (o conteúdo não
 muda, só a ordem dos 16 setores de cada trilha). Para gerar você mesmo:
 
 ```bash
@@ -314,7 +312,8 @@ então o HOME apagava o próprio carregador. Virou NOP.
 O kernel do ProDOS troca entre ROM e a RAM do language card por acessos a `$C082`, `$C083` e `$C08B`. O
 patcher varre **o arquivo inteiro** (carregador e kernel relocado) procurando `LDA/STA/BIT` absolutos nesses
 endereços e os troca por `$C05A` (ROM) e `$C05B` (RAM). Também troca `JSR $FB2F` (INIT do Apple II+) por
-`JSR $FB39` (SETTXT do TK2000), porque `$FB2F` no TK2000 cai no meio de outra rotina.
+`JSR $FB3B` (SETTXT do TK2000), porque `$FB2F` no TK2000 cai no meio de outra rotina. (Até a v1.22 era `$FB39`,
+errado: ver [§6.16](#616-o-settxt-errado-no-tk2000-físico).)
 
 ### 6.6 A imagem do QUIT e os "dois bancos" de `$D000`
 
@@ -436,6 +435,34 @@ tela, `PRINT 6*7` responde `42` (`telas/tela_v1.22_b.png`). Antes: `telas/tela_b
 carregador depois do boot (`JMP $20A8`, usado por comandos que reinicializam o BASIC) dependem de código que agora
 é apagado — não foram testados.
 
+### 6.16 O SETTXT errado no TK2000 físico
+
+A v1.22 rodava no emulador, mas falhava no TK2000 físico. **JCA PHT** achou a causa e corrigiu três bytes:
+`JSR $FB39` passou a `JSR $FB3B`, em dois pontos do `PRODOS` e um do `QUIT.SYSTEM`.
+
+Na ROM do TK2000, a rotina SETTXT começa em `$FB3B`; os dois bytes antes dela são `$FF $FF`. O 6502 real executa
+`$FF` como uma instrução ilegal de 3 bytes (`ISB abs,X`), que engole o primeiro byte da rotina e desalinha tudo o
+que vem depois. Emuladores que tratam `$FF` como "não faz nada" pulam os dois bytes e escondem o erro.
+
+Com a correção, o TKProdos subiu num TK2000 de 64 KB em 21/12/2026.
+
+### 6.17 Abertura limpa (v1.23 a v1.25)
+
+A v1.22 limpava a tela no fim, mas durante a carga o lixo continuava aparecendo: os programas são carregados em
+`$2000–$3FFF`, que é a própria tela. A solução usa a **página 2 de vídeo** do TK2000 (`$A000–$BFFF`, `$C055`):
+
+1. o bloco 0 lê o bloco 1 (vazio no disco original) em `$1400` e o executa;
+2. ele escreve a abertura, copia a tela para a página 2 e a mostra. A carga segue escondida na página 1;
+3. o carregador do `BASIC.SYSTEM` sai de cima da tela (vai para `$1000`, e o corpo do programa para `$5000`), copia a
+   abertura de volta para a página 1, volta para ela (`$C054`) e só então se instala em `$9A00`, que faz parte da
+   página 2;
+4. no primeiro prompt a tela é limpa, como na v1.22.
+
+Dois acertos vieram junto: o teste de 80 colunas do Apple IIe no `PRODOS` (`STA $C055` / `STA $C054`) trocava a página
+de vídeo e virou NOP; e o `LDA #$15 / JSR COUT` do `BASIC.SYSTEM`, que no Apple desliga as 80 colunas, escrevia `DIM`
+na tela e também virou NOP. O fonte está em `patcher/abertura_v1.25.s` (ca65, com `patcher/abertura.cfg`), e a tela em
+`telas/abertura_v1.25.png`.
+
 ---
 
 ## 7. Catálogo completo dos remendos
@@ -449,9 +476,10 @@ Endereços de **carga** (o `PRODOS` carrega em `$2000`; o offset no arquivo é `
 |---|---|---|
 | `$2631` | `20 58 FC` → `EA EA EA` | `JSR $FC58` (HOME) apagaria o carregador (texto em `$2000`) |
 | `$219F` | `8D 00 D0` → `EA EA EA` | `STA $D000` corrompia o driver do Disk II (§6.12 item 2) |
+| `$223B`, `$2253` | `8D 55 C0`, `8D 54 C0` → `EA EA EA` | (v1.23) teste de 80 colunas trocava a página de vídeo |
 | varredura | `AD/8D/2C 82 C0` → `… 5A C0` | chave do language card → ROM+I/O do TK2000 |
 | varredura | `AD/8D/2C 83 C0` e `… 8B C0` → `… 5B C0` | chave do language card → RAM do TK2000 |
-| varredura | `20 2F FB` → `20 39 FB` | INIT do Apple II+ → SETTXT do TK2000 |
+| varredura | `20 2F FB` → `20 3B FB` | INIT do Apple II+ → SETTXT do TK2000 |
 | `$2337`, `$2346` | `D1` → `C4` | tabelas de carga: destino da imagem do QUIT `$D100` → `$C400` |
 | `$4EAB` | `D1` → `C4` | rotina de cópia do QUIT: origem `$D100` → `$C400` |
 | `$2ECE` | `00 DE` → `00 D9` | página global: `JMP $DE00` → `JMP $D900` (entrada via rotina de guarda) |
@@ -487,7 +515,7 @@ saída   @ $D920:  PHP  PHA
 
 | Deslocamento | Antes → Depois | Motivo |
 |---|---|---|
-| `+000D` | `2F FB` → `39 FB` | `JSR $FB2F` (INIT) → `JSR $FB39` (SETTXT) |
+| `+000D` | `2F FB` → `3B FB` | `JSR $FB2F` (INIT) → `JSR $FB3B` (SETTXT) |
 | `+000F` | `20 58 FC` → `EA EA EA` | `JSR $FC58` (HOME) apagaria a página `$2000` onde ele próprio está |
 
 ### 7.3 Arquivo `BASIC.SYSTEM`
@@ -512,12 +540,26 @@ saída   @ $D920:  PHP  PHA
 | `+019D` (28 bytes) | código do banner → cópia da rotina HOME para `$0300` | (v1.22) ver §6.15 |
 | `+0217` | `A9 8D 60` → `4C 00 03` | (v1.22) fim do gancho de teclado `$2209`: limpa a tela e retorna igual |
 
+| `+0047` | `A9 9A 85` → `4C 00 23` | (v1.23) desvia para a rotina da abertura |
+| `+004C` | `24` → `50` | (v1.23) o corpo do programa passa a ser copiado de `$5000` |
+| `+0064` | `A9 15 20 ED FD` → `NOP`×5 | (v1.23) o código `$15` escrevia `DIM` |
+| 30 bytes altos do carregador | `$20–$22` → `$10–$12` | (v1.23) o carregador passa a rodar em `$1000` |
+| `+0300` | zeros → rotina nova | (v1.23) sai de cima da tela e volta à página 1 |
+
 > Os deslocamentos "≈" são aproximados nesta tabela; a lista exata está no patcher.
 
 ### 7.4 Diretório do volume
 
 As entradas `QUIT.SYSTEM` e `BASIC.SYSTEM` são **trocadas de lugar**, para que o `BASIC.SYSTEM` seja o
 primeiro programa `.SYSTEM` do volume (é ele que o ProDOS executa após o boot).
+
+### 7.4.1 Blocos de boot (v1.23)
+
+| Bloco e deslocamento | Mudança | Motivo |
+|---|---|---|
+| 0, `+070` | chama a rotina nova | lê o bloco 1 antes do diretório |
+| 0, `+132` e `+13F` | mensagem de erro própria do TK2000 e leitura do bloco 1 | no lugar do código do Apple III e do "UNABLE TO LOAD PRODOS" |
+| 1 | zeros → tela de abertura | ver §6.17 |
 
 ### 7.5 Sobre direitos autorais no patcher
 
@@ -632,7 +674,7 @@ cada chamada MLI** e usar `--watch` para achar quem escreve num endereço suspei
 
 ### 11.2 Não testado
 
-- **Qualquer coisa em hardware real.**
+- **Em hardware real:** tudo além de boot, `CAT` e `SAVE`; e o uso com uma unidade de disquete de verdade.
 - Programas `.SYSTEM` externos; `QUIT`; interrupções; relógio; 80 colunas; mouse.
 - Gravação em volumes grandes ou com muitos arquivos; formatação (`INIT`/`FORMAT`).
 - Desempenho (o boot em hardware real deve ser bem mais rápido que os "50 s emulados").
@@ -642,7 +684,7 @@ cada chamada MLI** e usar `--watch` para achar quem escreve num endereço suspei
 
 ## 12. Limitações e problemas conhecidos
 
-1. **Experimental e não validado em hardware real** (ver o aviso no topo).
+1. **Experimental**: em hardware real, só boot, `CAT` e `SAVE` foram conferidos (ver o aviso no topo).
 2. **Referências remanescentes ao Apple II+** no `BASIC.SYSTEM`/`PRODOS` ainda não traduzidas: `LDA $C081`
    (em `$21C6` e `$2EDA`, ligadas ao tratamento de interrupções), acessos de strobe do teclado
    (`$C000/$C010`), tabela de dispositivos e ID de máquina (`$FBB3`). Não deram sintoma nos testes, mas podem
@@ -655,14 +697,20 @@ cada chamada MLI** e usar `--watch` para achar quem escreve num endereço suspei
 5. **Eco duplicado** só no console do emulador (artefato); o vídeo real não deve duplicar, mas isso também
    não foi visto em hardware real.
 6. **Sem suporte à expansão de 128 KB** (por escolha de projeto).
-7. O patcher só funciona na imagem **ProDOS 2.4.3 original e exata**; outras versões e outras imagens
+7. **`RUN` mostra `#10 OI` em vez de `OI`:** o `BASIC.SYSTEM` liga o rastreio de linhas do Applesoft (`$F2`) para
+   interceptar comandos, e no TK2000 esse rastreio aparece na tela.
+8. **Pontos na tela durante a carga:** a página global do ProDOS (`$BF00`) fica dentro da página 2 de vídeo.
+9. **Outro programa `.SYSTEM` no lugar do `BASIC.SYSTEM` no boot** fica com a página 2 na tela, até acessar `$C054`.
+10. O patcher só funciona na imagem **ProDOS 2.4.3 original e exata**; outras versões e outras imagens
    serão recusadas (por segurança).
 
 ---
 
 ## 13. Roteiro (o que falta fazer)
 
-- [ ] **Teste em hardware real** (prioridade máxima) — boot, `CATALOG`, `BLOAD`, `BSAVE`.
+- [x] Teste em hardware real: boot, `CAT` e `SAVE` (21/12/2026).
+- [ ] Continuar em hardware real: `BLOAD`, `BSAVE`, e uma unidade de disquete de verdade.
+- [ ] Esconder o rastreio de linhas (`#10`) no `RUN`.
 - [ ] Traduzir as referências remanescentes (`$C081`, strobes `$C000/$C010`, ID de máquina, tabela de
       dispositivos).
 - [ ] Testar `QUIT` e programas `.SYSTEM` simples; avaliar o que impede o uso de programas que carregam em
@@ -702,12 +750,13 @@ TKPRODOS/
 ├── README.pdf                    (cópia em PDF)
 ├── patcher/
 │   ├── po2dsk.py                 (converte .po <-> .dsk; origem -> destino)
-│   ├── patch_prodos_v1.22.py     (gera a imagem TKProdos a partir da ProDOS 2.4.3 original)
+│   ├── patch_prodos_v1.25.py     (gera a imagem TKProdos a partir da ProDOS 2.4.3 original)
+│   ├── abertura_v1.25.s / abertura.cfg   (fonte da tela de abertura, ca65/ld65)
 │   └── arquivo/                  (versões anteriores)
 ├── imagens/
 │   ├── ProDOS_2_4_3.po           (imagem original, intacta)
-│   ├── TKProdos_v1.22.dsk        (mesma imagem em ordem de setores DOS 3.3, para quem só aceita .dsk)
-│   ├── TKProdos_v1.22.po         (imagem remendada e testada no emulador; contém também os programas de exemplo do ProDOS)
+│   ├── TKProdos_v1.25.po         (imagem remendada; contém também os programas de exemplo do ProDOS)
+│   ├── TKProdos_v1.25.dsk        (mesma imagem em ordem de setores DOS 3.3)
 │   └── arquivo/                  (imagens anteriores)
 ├── roms/
 │   ├── TK2000-I-II.rom           (ROM de 16 KB do TK2000)
@@ -715,7 +764,8 @@ TKPRODOS/
 ├── telas/                        (capturas de tela do emulador)
 └── docs/
     ├── Viabilidade_ProDOS_TK2000_v1.06.md / .pdf   (estudo de viabilidade e primeiros testes)
-    └── Viabilidade_ProDOS_TK2000_v1.11.md / .pdf   (registro das descobertas e do estado atual)
+    ├── Viabilidade_ProDOS_TK2000_v1.15.md / .pdf   (registro das descobertas e do estado atual)
+    └── arquivo/                                    (versões anteriores)
 ```
 
 O **emulador** e suas ferramentas de depuração estão no repositório <https://github.com/TabajaraLabs/tk2000>.
@@ -736,7 +786,10 @@ O **emulador** e suas ferramentas de depuração estão no repositório <https:/
 | v1.19 | nome `TKProdos` na mensagem de erro |
 | v1.20 | rotinas de guarda movidas para `$D900`; `STA $D000` neutralizado — **gravação funciona** |
 | v1.21 | idêntica à v1.20 na saída; os 128 bytes originais do segmento `$D980` passam a ser **lidos da imagem do usuário** (o patcher não embute mais nenhum trecho do ProDOS) |
-| **v1.22** | **tela limpa após o boot**: rotina de HOME copiada para `$0300` e chamada no fim do gancho de teclado `$2209` (§6.15) |
+| v1.22 | tela limpa após o boot: rotina de HOME copiada para `$0300` e chamada no fim do gancho de teclado `$2209` (§6.15) |
+| v1.23 | **SETTXT corrigido para `$FB3B`** (JCA PHT), que fez o TKProdos rodar no TK2000 real (§6.16); **abertura limpa** (§6.17) |
+| v1.24 | texto da abertura |
+| **v1.25** | aviso sobre os pontos na tela durante a carga |
 
 ---
 
@@ -747,6 +800,7 @@ O **emulador** e suas ferramentas de depuração estão no repositório <https:/
   (Apple, Microdigital, e os programas de exemplo da imagem do ProDOS) e foram incluídas por decisão e sob
   responsabilidade do mantenedor.** Elas não estão cobertas por qualquer licença deste projeto; se você for o
   titular de algum desses direitos e quiser a remoção, abra uma *issue*.
+- **Correção do SETTXT (`$FB39` → `$FB3B`)**, que fez o TKProdos rodar no TK2000 físico: **JCA PHT**.
 - **Emulador de TK2000** © 2024 FBLabs (Fábio Belavenuto), GPL — base do emulador usado nos testes. Os
   créditos foram integralmente mantidos no fork.
 - **Patcher, rotinas de guarda e documentação:** trabalho do projeto Tabajara Labs
