@@ -23,6 +23,9 @@ Este repositório contém:
   uma imagem TKProdos;
 - a **documentação completa** de como o porte foi feito, o que cada remendo faz e por quê
   (este README e `docs/`);
+- **aplicativos prontos** para o TK2000 em [`aplicativos/`](aplicativos/LEIA-ME.md): o gerenciador de discos
+  [COPY2TK2000](https://github.com/TabajaraLabs/COPY2TK2000) e o
+  [MemTest](https://github.com/TabajaraLabs/TK2000-MemTest);
 - o registro das descobertas técnicas (inclusive os becos sem saída), para que o trabalho possa ser
   conferido, reproduzido e continuado.
 
@@ -806,6 +809,9 @@ TKPRODOS/
 │   ├── TKProdos_v1.27.dsk        (mesma imagem em ordem de setores DOS 3.3)
 │   ├── TKHD_v1.27_32MB.zip       (volume de 32 MB pronto, para a MasterEMU)
 │   └── arquivo/                  (imagens anteriores)
+├── aplicativos/
+│   ├── COPY2TK2000/              (gerenciador de arquivos e discos: discos e manual)
+│   └── TK2000-MemTest/           (teste de RAM: discos e manual)
 ├── roms/
 │   ├── TK2000-I-II.rom           (ROM de 16 KB do TK2000)
 │   └── DISKII_P5_341-0027.bin    (ROM P5 do Disk II, 16 setores)
