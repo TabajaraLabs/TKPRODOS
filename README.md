@@ -3,7 +3,8 @@
 > ## ⚠️ PROJETO EXPERIMENTAL
 >
 > **O TKProdos é um trabalho em andamento.** Em 22/12/2026 a v1.27 rodou num **TK2000 real de 64 KB** com a placa
-> MasterEMU: boot direto de um volume de **32 MB**, `CAT` e `SAVE`. No dia anterior, a v1.25 deu boot do disquete emulado na mesma
+> MasterEMU: boot direto de um volume de **32 MB**, `CAT` e `SAVE`; a v1.28 rodou nele com o **Bitsy Bye** novo. As duas correções
+> da v1.29 foram conferidas só no simulador. No dia anterior, a v1.25 deu boot do disquete emulado na mesma
 > placa. O restante foi verificado **somente em simulador**, e nada foi testado com uma unidade de disquete de verdade.
 >
 > - Não use em disquetes ou discos com dados que você não possa perder.
@@ -19,7 +20,7 @@ original do TK2000: o ProDOS roda na RAM plana de 64 KB, **sem usar a expansão 
 
 Este repositório contém:
 
-- o **patcher** (`patcher/patch_prodos_v1.27.py`), que transforma uma imagem `.po` original do ProDOS 2.4.3 em
+- o **patcher** (`patcher/patch_prodos_v1.29.py`), que transforma uma imagem `.po` original do ProDOS 2.4.3 em
   uma imagem TKProdos;
 - a **documentação completa** de como o porte foi feito, o que cada remendo faz e por quê
   (este README e `docs/`);
@@ -30,7 +31,7 @@ Este repositório contém:
   conferido, reproduzido e continuado.
 
 **Imagens e ROMs incluídas (por decisão e sob responsabilidade do mantenedor):** a pasta `imagens/` traz a
-`ProDOS_2_4_3.po` original e a `TKProdos_v1.27` já remendada, em `.po` e `.dsk`; a pasta `roms/` traz a ROM do TK2000
+`ProDOS_2_4_3.po` original e a `TKProdos_v1.29` já remendada, em `.po` e `.dsk`; a pasta `roms/` traz a ROM do TK2000
 (`TK2000-I-II.rom`) e a ROM P5 do Disk II (`DISKII_P5_341-0027.bin`), usadas nos testes do emulador; `telas/` tem
 capturas de tela do emulador. Esses arquivos pertencem a seus respectivos titulares (Apple, Microdigital) e
 **não** estão cobertos por nenhuma licença deste projeto — veja [§17](#17-licença-direitos-e-créditos). O ProDOS
@@ -77,15 +78,16 @@ capturas de tela do emulador. Esses arquivos pertencem a seus respectivos titula
 | Comandos de disco em programas (`PRINT CHR$(4)`), arquivos de texto | ✅ no simulador (v1.26) · ❓ TK2000 real |
 | `BRUN` (programa em linguagem de máquina) | ✅ no emulador (testado com um programa de 1 byte, `RTS`) |
 | `PR#0` | ⚠️ aceito sem erro; efeito na tela não conferido |
-| Programas `.SYSTEM` de terceiros (Copy II Plus, etc.) | ❌ não testados |
-| `QUIT` e retorno ao seletor | ❌ não testado (o código de QUIT foi remendado, mas nunca exercitado) |
+| Programas `.SYSTEM` de Apple II (Copy II Plus, etc.) | ❌ quase todos falham no simulador (ver `docs/`) |
+| `BYE` e Bitsy Bye próprio do TK2000 | ✅ no simulador · ✅ TK2000 real (v1.28) |
+| `STARTUP` na partida | ✅ no simulador (v1.28) |
 | Gravação de disco em hardware real | ✅ `SAVE`, com emulador de Disk II · ❌ disquete de verdade |
 | Uso da expansão de 128 KB | 🚫 de propósito não usado (rota de 64 KB) |
 | Teclado e vídeo em 80 colunas, relógio, mouse, interrupções | ❌ não tratados |
 
 Legenda: ✅ verificado em emulador · ⚠️ parcialmente verificado · ❌ não verificado · 🚫 fora do escopo
 
-**Versão atual do patcher:** `v1.27` (volumes de até 32 MB, ver [§6.19](#619-volumes-de-até-32-mb-e-relógio-v127)). As versões anteriores ficam em `patcher/arquivo/` e `imagens/arquivo/`.
+**Versão atual do patcher:** `v1.29` (Bitsy Bye do TK2000, `BYE` e `STARTUP`, ver [§6.20](#620-bitsy-bye-bye-e-startup-v128-e-v129)). As versões anteriores ficam em `patcher/arquivo/` e `imagens/arquivo/`.
 
 ---
 
@@ -199,7 +201,7 @@ fica coberto por ela; por isso o MLI **liga a RAM** (`$C05B`) ao entrar e **reli
 ```bash
 # 1) baixe ProDOS_2_4_3.po de https://prodos8.com/releases/prodos-243/
 # 2) gere a imagem (ordem: ORIGEM  DESTINO)
-python3 patcher/patch_prodos_v1.27.py ProDOS_2_4_3.po TKProdos.po
+python3 patcher/patch_prodos_v1.29.py ProDOS_2_4_3.po TKProdos.po
 ```
 
 A saída lista cada remendo aplicado (`ok ENDEREÇO descrição`). Se algum remendo não encontrar os bytes
@@ -212,7 +214,7 @@ Para conferir que você obteve a mesma imagem que foi testada no emulador, o res
 ### 5.1.1 Formato `.dsk` (ordem de setores DOS 3.3)
 
 Algumas ferramentas e emuladores de Disk II (inclusive o portal/gravador usado com o TK2000) só aceitam `.dsk`.
-A imagem `imagens/TKProdos_v1.27.dsk` é **exatamente a mesma imagem** em ordem de setores DOS 3.3 (o conteúdo não
+A imagem `imagens/TKProdos_v1.29.dsk` é **exatamente a mesma imagem** em ordem de setores DOS 3.3 (o conteúdo não
 muda, só a ordem dos 16 setores de cada trilha). Para gerar você mesmo:
 
 ```bash
@@ -224,7 +226,7 @@ ciclos e mesmo estado final) com o `.po` e com o `.dsk`.
 
 ### 5.1.2 Volume de 32 MB
 
-Com a placa **MasterEMU Pipico2** (firmware v1.53 ou mais novo), descompacte `imagens/TKHD_v1.27_32MB.zip`, ponha o `.hdv` no
+Com a placa **MasterEMU Pipico2** (firmware v1.53 ou mais novo), descompacte `imagens/TKHD_v1.29_32MB.zip`, ponha o `.hdv` no
 pendrive e monte em **VOLUME 1** no menu da placa. Ele já tem o TKProdos e dá boot sozinho. Para criar outro volume:
 
 ```bash
@@ -476,7 +478,7 @@ A v1.22 limpava a tela no fim, mas durante a carga o lixo continuava aparecendo:
 
 Dois acertos vieram junto: o teste de 80 colunas do Apple IIe no `PRODOS` (`STA $C055` / `STA $C054`) trocava a página
 de vídeo e virou NOP; e o `LDA #$15 / JSR COUT` do `BASIC.SYSTEM`, que no Apple desliga as 80 colunas, escrevia `DIM`
-na tela e também virou NOP. O fonte está em `patcher/abertura_v1.27.s` (ca65, com `patcher/abertura.cfg`), e a tela em
+na tela e também virou NOP. O fonte está em `patcher/abertura_v1.29.s` (ca65, com `patcher/abertura.cfg`), e a tela em
 `telas/abertura_v1.25.png`.
 
 ### 6.18 Comandos de disco dentro de programas (v1.26)
@@ -500,11 +502,24 @@ Com a placa MasterEMU, o TKProdos ganhou dois volumes de até 65.535 blocos (32 
 - **Mesmo endereço do Disk II.** Escrever `$7C` em `$C09B` troca o Disk II pelos registradores de bloco da placa; `$80` devolve.
   O `PRODOS` reconhece a placa lendo `$4D` em `$C09A`, duas vezes. Num Disk II de verdade, esses acessos só escolhem o drive 2 e
   voltam ao drive 1. Sem a placa, nada muda.
-- **Driver em `$C200`**, na RAM livre sob a ROM. O código (`patcher/volume_v1.27.s`) fica no último bloco do arquivo `PRODOS`, que
+- **Driver em `$C200`**, na RAM livre sob a ROM. O código (`patcher/volume_v1.29.s`) fica no último bloco do arquivo `PRODOS`, que
   no original era esparso, e é instalado logo depois da varredura de dispositivos.
 - **Boot direto do volume**, feito pela ROM de boot da placa. O relógio dela também passa a datar os arquivos.
 - **Defeito antigo corrigido.** As rotinas que guardam `$46–$49` ficavam em `$D900`, que é a **tabela de volumes** do ProDOS
   (4 vagas de 32 bytes). Com dois volumes no ar, a tabela passava por cima delas e o sistema caía. Agora ficam em `$C300`.
+
+### 6.20 Bitsy Bye, `BYE` e `STARTUP` (v1.28 e v1.29)
+
+- **Bitsy Bye do TK2000.** O original escreve na tela de texto do Apple (`$0400`), usa instruções do 65C02 e caía no monitor. O novo
+  é código próprio (`patcher/bye_v1.02.s`), com o mesmo modo de usar: setas escolhem, RETURN abre, esquerda volta uma pasta,
+  direita troca de disco, letra procura. Entra com `BYE` ou `-QUIT.SYSTEM`.
+- **`STARTUP`.** O nome do programa inicial ia para o buffer `$0200` junto com o prompt, e a ROM do TK2000 limpa esse buffer logo
+  depois. Agora ele é posto na primeira leitura de tecla.
+- **Prompt depois de `CAT` (v1.29).** O `BASIC.SYSTEM` devolvia "apagar" (`$88`) com a linha vazia; a ROM do TK2000 ficava esperando
+  outra tecla. Agora devolve RETURN.
+- **Tela branca ao abrir pasta no Bitsy Bye (v1.29).** A tela era limpa com o vídeo invertido.
+- **Para quem escreve programas `SYS`:** faça `LDA $C054` no começo, para voltar à página 1 de vídeo.
+- Para um disco que entra direto no Bitsy Bye: `patch_prodos_v1.29.py ORIGEM.po DESTINO.po bye`.
 
 ---
 
@@ -723,7 +738,7 @@ cada chamada MLI** e usar `--watch` para achar quem escreve num endereço suspei
 ### 11.2 Não testado
 
 - **Em hardware real:** tudo além de boot, `CAT` e `SAVE`; e o uso com uma unidade de disquete de verdade.
-- Programas `.SYSTEM` externos; `QUIT`; interrupções; relógio; 80 colunas; mouse.
+- Interrupções; 80 colunas; mouse.
 - Gravação em volumes grandes ou com muitos arquivos; formatação (`INIT`/`FORMAT`).
 - Desempenho (o boot em hardware real deve ser bem mais rápido que os "50 s emulados").
 - Comportamento com a expansão de 128 KB instalada (o TKProdos **não** a usa, mas ela pode estar presente).
@@ -761,8 +776,7 @@ cada chamada MLI** e usar `--watch` para achar quem escreve num endereço suspei
 - [ ] Testar no TK2000 real os comandos de disco em programas.
 - [ ] Traduzir as referências remanescentes (`$C081`, strobes `$C000/$C010`, ID de máquina, tabela de
       dispositivos).
-- [ ] Testar `QUIT` e programas `.SYSTEM` simples; avaliar o que impede o uso de programas que carregam em
-      `$2000`.
+- [x] `BYE`, com Bitsy Bye próprio (v1.28).
 - [ ] Decidir sobre o texto: manter em `$2000` ou relocar a tela de texto, se a ROM permitir.
 - [ ] Aplicar o nome TKProdos em mais mensagens do `BASIC.SYSTEM` onde couber.
 - [ ] Verificar a formatação de discos (`INIT`/`FORMAT`) e a gravação de volumes maiores.
@@ -798,17 +812,19 @@ TKPRODOS/
 ├── README.pdf                    (cópia em PDF)
 ├── patcher/
 │   ├── po2dsk.py                 (converte .po <-> .dsk; origem -> destino)
-│   ├── patch_prodos_v1.27.py     (gera a imagem TKProdos a partir da ProDOS 2.4.3 original)
-│   ├── abertura_v1.27.s / abertura.cfg   (fonte da tela de abertura, ca65/ld65)
-│   ├── volume_v1.27.s / volume.cfg   (driver dos volumes, relógio e rotinas de guarda)
+│   ├── patch_prodos_v1.29.py     (gera a imagem TKProdos a partir da ProDOS 2.4.3 original)
+│   ├── abertura_v1.29.s / abertura.cfg   (fonte da tela de abertura, ca65/ld65)
+│   ├── volume_v1.29.s / volume.cfg   (driver dos volumes, relógio e rotinas de guarda)
+│   ├── bye_v1.02.s / bye.cfg     (fonte do Bitsy Bye do TK2000)
 │   ├── faz_volume_v1.01.py       (cria um volume de até 32 MB)
 │   └── arquivo/                  (versões anteriores)
 ├── imagens/
 │   ├── ProDOS_2_4_3.po           (imagem original, intacta)
-│   ├── TKProdos_v1.27.po         (imagem remendada; contém também os programas de exemplo do ProDOS)
-│   ├── TKProdos_v1.27.dsk        (mesma imagem em ordem de setores DOS 3.3)
-│   ├── TKHD_v1.27_32MB.zip       (volume de 32 MB pronto, para a MasterEMU)
+│   ├── TKProdos_v1.29.po         (imagem remendada; contém também os programas de exemplo do ProDOS)
+│   ├── TKProdos_v1.29.dsk        (mesma imagem em ordem de setores DOS 3.3)
+│   ├── TKHD_v1.29_32MB.zip       (volume de 32 MB pronto, para a MasterEMU)
 │   └── arquivo/                  (imagens anteriores)
+│   ├── TKProdos_v1.29_BitsyBye.po / .dsk   (disco de testes que entra direto no Bitsy Bye)
 ├── aplicativos/
 │   ├── COPY2TK2000/              (gerenciador de arquivos e discos: discos e manual)
 │   └── TK2000-MemTest/           (teste de RAM: discos e manual)
@@ -818,7 +834,7 @@ TKPRODOS/
 ├── telas/                        (capturas de tela do emulador)
 └── docs/
     ├── Viabilidade_ProDOS_TK2000_v1.06.md / .pdf   (estudo de viabilidade e primeiros testes)
-    ├── Viabilidade_ProDOS_TK2000_v1.18.md / .pdf   (registro das descobertas e do estado atual)
+    ├── Viabilidade_ProDOS_TK2000_v1.20.md / .pdf   (registro das descobertas e do estado atual)
     └── arquivo/                                    (versões anteriores)
 ```
 
@@ -845,7 +861,9 @@ O **emulador** e suas ferramentas de depuração estão no repositório <https:/
 | v1.24 | texto da abertura |
 | v1.25 | aviso sobre os pontos na tela durante a carga |
 | v1.26 | comandos de disco dentro de programas: `PRINT CHR$(4)`, arquivos de texto, `OPEN`, `RUN` sem `#10` (§6.18) |
-| **v1.27** | **volumes de até 32 MB** e relógio, com a placa MasterEMU; rotinas de guarda fora da tabela de volumes (§6.19) |
+| v1.27 | volumes de até 32 MB e relógio, com a placa MasterEMU; rotinas de guarda fora da tabela de volumes (§6.19) |
+| v1.28 | Bitsy Bye próprio do TK2000, `BYE` e `STARTUP` (§6.20) |
+| **v1.29** | prompt volta sozinho depois de `CAT`; Bitsy Bye sem tela branca (§6.20) |
 
 ---
 
