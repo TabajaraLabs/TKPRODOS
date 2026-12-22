@@ -4,7 +4,7 @@ Cópias prontas para usar. O código-fonte, o histórico e as versões novas fic
 
 | Programa | O que é | Disco | Situação | Repositório |
 |---|---|---|---|---|
-| **COPY2TK2000 v1.03** | Gerenciador de arquivos e discos, editor hexadecimal e impressão | ProDOS (TKProdos), dá boot | Testado só em simulador | <https://github.com/TabajaraLabs/COPY2TK2000> |
+| **COPY2TK2000 v1.04** | Gerenciador de arquivos e discos: copiar, ordenar, recuperar, formatar, editor hexadecimal e impressão | ProDOS (TKProdos), dá boot | Testado só em simulador | <https://github.com/TabajaraLabs/COPY2TK2000> |
 | **MemTest v1.04** | Teste da RAM (64 KB e expansão) | TKDOS 3.3, dá boot | Veja o manual | <https://github.com/TabajaraLabs/TK2000-MemTest> |
 
 Cada disco vem em `.po` (ordem ProDOS) e `.dsk` (ordem DOS 3.3), com o mesmo conteúdo.
