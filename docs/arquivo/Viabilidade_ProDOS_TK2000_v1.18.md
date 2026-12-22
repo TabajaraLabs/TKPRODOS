@@ -1,17 +1,10 @@
 # TKProdos – Porte do ProDOS 2.4.3 para o TK2000 (rota 64K) – v1.18
 
-## v1.27 (22/12/2026): volumes de até 32 MB, relógio e dois volumes ao mesmo tempo
+## v1.27 (22/12/2026): rotinas de guarda fora da tabela de volumes
 
-**Situação:** rodou num **TK2000 real de 64K** em 22/12/2026, com boot direto de um volume de 32 MB, `CAT` e `SAVE`. Os dois volumes ao mesmo tempo e os comandos em programas foram testados só no simulador. Precisa da placa MasterEMU com firmware v1.53. Sem a placa, funciona como antes, com o Disk II.
+**Situação:** rodou num **TK2000 real de 64K** em 22/12/2026, com boot, `CAT` e `SAVE`.
 
-- **Volumes da placa.** Aparecem como slot 7, drives 1 e 2: `CAT,S7` ou `PREFIX /TKHD`. Até 65.535 blocos (32 MB) cada.
-- **Como funciona.** Escrever `$7C` em `$C09B` troca o Disk II pelos registradores de bloco da placa, no mesmo endereço; `$80` devolve. O PRODOS reconhece a placa lendo `$4D` em `$C09A`, duas vezes. Nesses endereços, um Disk II de verdade só escolhe o drive 2 e volta ao drive 1.
-- **Driver.** Roda em `$C200`, na RAM livre sob a ROM do TK2000. Fica no último bloco do arquivo `PRODOS`, que no original era esparso (só zeros).
-- **Boot direto do volume.** A ROM de boot da placa mostra a abertura, acha o arquivo `PRODOS` no volume 1, carrega e salta. No simulador, o prompt aparece em cerca de 4 segundos.
-- **Relógio.** Os arquivos passam a ter data e hora, com o horário da placa.
-- **Defeito antigo corrigido.** As rotinas que guardam `$46-$49` ficavam em `$D900`, que é a tabela de volumes do ProDOS (4 vagas de 32 bytes). Com dois volumes no ar, a tabela passava por cima delas e o sistema caía. Agora ficam em `$C300`.
-
-Fontes: `porte/volume_v1.27.s` e `porte/faz_volume_v1.01.py`, que cria um volume de até 32 MB a partir de um disco de 140 KB.
+- **Defeito antigo corrigido.** As rotinas que guardam `$46-$49` ficavam em `$D900`, que é a tabela de volumes do ProDOS (4 vagas de 32 bytes). Com mais volumes no ar, a tabela passava por cima delas e o sistema caía. Agora ficam em `$C300`.
 
 ## v1.26 (21/12/2026)
 
@@ -30,7 +23,7 @@ Também saíram dois testes de Control-C que liam `$C000` como teclado do Apple.
 
 A v1.24 e a v1.25 só mudam o texto da abertura: linha "DEZ/2026 - TABAJARA LABS" e o aviso "(IGNORE EVENTUAIS PONTOS DE RUIDO NA TELA)".
 
-**Situação:** a v1.25 rodou num **TK2000 real de 64K** (interface MasterEMU) em 21/12/2026: abertura limpa, `CAT` e `SAVE`. No simulador também passaram `LOAD`, `LIST` e `RUN`.
+**Situação:** a v1.25 rodou num **TK2000 real de 64K** (com emulador de Disk II) em 21/12/2026: abertura limpa, `CAT` e `SAVE`. No simulador também passaram `LOAD`, `LIST` e `RUN`.
 
 - **SETTXT:** `JSR $FB39` passou a `JSR $FB3B` (2 lugares no PRODOS, 1 no QUIT.SYSTEM). Em `$FB39` há dois `$FF`, que o 6502 real executa como uma instrução ilegal de 3 bytes, desalinhando o código. Emuladores que pulam o `$FF` não mostram o erro. Correção de **SASI / Phtomas**, no TK2000 físico (disco `TKProdos_v1.22_fb3b`).
 - **Abertura limpa:** o texto do TK2000 é desenhado em `$2000-$3FFF`, onde o PRODOS e o BASIC.SYSTEM são carregados, e isso aparecia como lixo. Agora o bloco 0 lê o bloco 1 (vazio no original), que escreve a abertura, copia para a página 2 de vídeo (`$A000-$BFFF`) e a mostra (`$C055`). O carregador do BASIC.SYSTEM sai de cima da tela (vai para `$1000`, o corpo para `$5000`), devolve a abertura à página 1 (`$C054`) e só então se instala em `$9A00`. Fonte: `porte/abertura_v1.27.s`.

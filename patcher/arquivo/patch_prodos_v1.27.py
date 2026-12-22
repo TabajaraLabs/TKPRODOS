@@ -38,7 +38,7 @@ PATCHES += QUIT_PATCHES
 # da ROM chega a escrever na pilha). Duas rotinas novas (carregadas em $DA00, area livre do kernel) guardam $46-$49
 # na entrada do MLI e os repoem na saida, preservando A, X, Y e P.
 # v1.27: ficam em $C300-$C344 (RAM livre sob a ROM), copiadas para la pela instalacao. Enderecos ja usados e abandonados: $DA00 (buffer do
-# bitmap de volume) e $D900 (tabela de volumes: 4 x 32 bytes; com dois volumes no ar o sistema caia). Fonte: volume_v1.27.s.
+# bitmap de volume) e $D900 (tabela de volumes: 4 x 32 bytes; com dois volumes no ar o sistema caia).
 PATCHES += [
     (0x219F, bytes([0x8D,0x00,0xD0]), bytes([0xEA,0xEA,0xEA]), "init: STA $D000 (marca $EE do banco 2 do language card) -> NOP: na RAM plana do TK2000 isso estragava o primeiro byte (CLD) do driver do Disk II em $D000"),
     (0x2ECD + 1, bytes([0x00, 0xDE]), bytes([0x00, 0xC3]), "pagina global: JMP $DE00 -> JMP $C300 (entrada do MLI via rotina de guarda)"),
@@ -201,9 +201,8 @@ BS_ABERTURA = [
 # O teste de 80 colunas do Apple IIe mexe em $C055/$C054, que no TK2000 trocam a pagina de video.
 PATCHES += [(x, bytes([0x8D, y, 0xC0]), bytes([0xEA]*3), "teste de 80 colunas: STA $C0%02X -> NOP (trocava a pagina de video)" % y) for x, y in ((0x223B, 0x55), (0x2253, 0x54))]
 
-# v1.27: volumes ProDOS da placa MasterEMU (slot 7, ate 32 MB) e relogio. Fonte: volume_v1.27.s. O codigo ocupa o ultimo bloco do
-# PRODOS (esparso no original) e e chamado no lugar da varredura de dispositivos. Sem a placa, nada muda.
-PATCHES.append((0x215A, bytes([0x20,0x7B,0x26]), bytes([0x20,0x40,0x62]), "varredura de dispositivos -> varredura + volumes do MasterEMU"))
+# v1.27: codigo novo no ultimo bloco do PRODOS (esparso no original), chamado no lugar da varredura de dispositivos.
+PATCHES.append((0x215A, bytes([0x20,0x7B,0x26]), bytes([0x20,0x40,0x62]), "varredura de dispositivos -> varredura + rotinas de guarda"))
 VOLUME = bytes.fromhex("8d44c3a5468d40c3a5478d41c3a5488d42c3a5498d43c3ad44c34c00de0000000848ad40c38546ad41c38547ad42c38548ad43c3854968284ca0bf0000000000207b26ad5bc0a23fbd00629d00c3ca10f7a97c8d9bc0ad9ac0c94dd04dad9ac0c94dd046a9808d9bc0ad5bc0a28abdd6629dffc1cad0f7a205b54248ca10faa97020ae62a9f020ae62a200689542e8e006d0f8a9748d07bfa9c28d08bfa94c8d06bfad98bf09018d98bfad5ac0608543a20086422000c2b01dae31bfe88e31bfa5439d32bfa00e0a9002a01ea9009910bfa9c29911bf60a97c8d9bc0a5430aa9002a8d91c0a5468d92c0a5478d93c08d9ac0a000a642e002d014b1448d99c0c8d0f8e645b1448d99c0c8d0f8c6458e90c0ad90c030fb0a302cca3021d014ad98c09144c8d0f8e645ad98c09144c8d0f8c64518a90048a9808d9bc06860ae96c0ac97c090edad95c038b0eaa97c8d9bc0a203a000bd9cc09990bfc8ca10f61890d4")      # carregado em $6200
 
 def main(src, dst):
@@ -236,7 +235,7 @@ def main(src, dst):
                     img[idx+k] = novo_bloco & 255; img[idx+256+k] = novo_bloco >> 8
                     img[q+19:q+21] = (struct.unpack('<H', img[q+19:q+21])[0] + 1).to_bytes(2, 'little')
         n = struct.unpack('<H', img[n*512+2:n*512+4])[0]
-    print("ok %04X volumes do MasterEMU: %d bytes no fim do PRODOS (bloco novo: %d)" % (0x6200, len(VOLUME), novo_bloco))
+    print("ok %04X rotinas novas: %d bytes no fim do PRODOS (bloco novo: %d)" % (0x6200, len(VOLUME), novo_bloco))
     # remendos em outros arquivos de sistema: (nome, deslocamento no arquivo, esperado, novo, descricao)
     for name, off, old, new, desc in FILE_PATCHES:
         blks, feof = find_file(img, name)

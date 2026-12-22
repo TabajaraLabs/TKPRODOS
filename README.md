@@ -2,10 +2,9 @@
 
 > ## ⚠️ PROJETO EXPERIMENTAL
 >
-> **O TKProdos é um trabalho em andamento.** Em 22/12/2026 a v1.27 rodou num **TK2000 real de 64 KB** com a placa
-> MasterEMU: boot direto de um volume de **32 MB**, `CAT` e `SAVE`; a v1.28 rodou nele com o **Bitsy Bye** novo. As duas correções
-> da v1.29 foram conferidas só no simulador. No dia anterior, a v1.25 deu boot do disquete emulado na mesma
-> placa. O restante foi verificado **somente em simulador**, e nada foi testado com uma unidade de disquete de verdade.
+> **O TKProdos é um trabalho em andamento.** Em 21 e 22/12/2026 ele rodou num **TK2000 real de 64 KB** com emulador de Disk II:
+> boot, `CAT`, `SAVE` e, na v1.28, o **Bitsy Bye** novo. As duas correções da v1.29 foram conferidas só no simulador. O restante foi
+> verificado **somente em simulador**, e nada foi testado com uma unidade de disquete de verdade.
 >
 > - Não use em disquetes ou discos com dados que você não possa perder.
 > - Use sempre **cópias** das suas imagens. O patcher nunca altera o arquivo de origem.
@@ -73,8 +72,6 @@ capturas de tela do emulador. Esses arquivos pertencem a seus respectivos titula
 | `BLOAD` de arquivo BIN | ✅ no emulador |
 | `BSAVE` (criar e gravar arquivo) | ✅ no emulador (depende da correção do emulador, ver §9) · ❓ hardware real |
 | `SAVE` / `NEW` / `LOAD` / `RUN` de programa BASIC | ✅ no emulador · ✅ `SAVE` no TK2000 real |
-| Volumes de até 32 MB (placa MasterEMU): boot, `CAT`, `SAVE` | ✅ TK2000 real de 64 KB (v1.27) |
-| Data e hora nos arquivos (placa MasterEMU) | ✅ no simulador |
 | Comandos de disco em programas (`PRINT CHR$(4)`), arquivos de texto | ✅ no simulador (v1.26) · ❓ TK2000 real |
 | `BRUN` (programa em linguagem de máquina) | ✅ no emulador (testado com um programa de 1 byte, `RTS`) |
 | `PR#0` | ⚠️ aceito sem erro; efeito na tela não conferido |
@@ -223,15 +220,6 @@ python3 patcher/po2dsk.py TKProdos.po TKProdos.dsk    # .po -> .dsk (e .dsk -> .
 
 Conferências feitas: a conversão ida-e-volta devolve o `.po` idêntico, e o emulador dá boot idêntico (mesmos
 ciclos e mesmo estado final) com o `.po` e com o `.dsk`.
-
-### 5.1.2 Volume de 32 MB
-
-Com a placa **MasterEMU Pipico2** (firmware v1.53 ou mais novo), descompacte `imagens/TKHD_v1.29_32MB.zip`, ponha o `.hdv` no
-pendrive e monte em **VOLUME 1** no menu da placa. Ele já tem o TKProdos e dá boot sozinho. Para criar outro volume:
-
-```bash
-python3 patcher/faz_volume_v1.01.py TKProdos.po MEUDISCO.hdv MEUDISCO        # 65.535 blocos; um 4º valor muda o tamanho
-```
 
 ### 5.2 Testar no emulador (recomendado)
 
@@ -403,7 +391,7 @@ saída de `ROL abs` (`$2E`) a partir de um valor já mascarado em 8 bits — sem
    A primeira gravação lê o bitmap e as sobrescrevia. Foram movidas para `$D900–$D93F` (variáveis em
    `$D940–$D944`), carregadas de um bloco de origem de 256 bytes colocado na **cauda zerada** do arquivo
    `PRODOS` (offset `$40E8`), que também leva a cópia dos 128 bytes originais do segmento `$D980`. (Na v1.27 mudaram de novo, para `$C300`: ver
-   [§6.19](#619-volumes-de-até-32-mb-e-relógio-v127).)
+   [§6.19](#619-rotinas-de-guarda-fora-da-tabela-de-volumes-v127).)
 2. **`STA $D000` no início do `PRODOS`** (que grava a marca `$EE` do "banco 2" do language card) corrompia o
    primeiro byte do **driver do Disk II**, que na RAM plana do TK2000 está justamente em `$D000`. O `CLD`
    (`$D8`) virava `INC` (`$EE`), e o driver passava a executar `INC $BE20 / DEC $BD,X / STX $EAC0`, onde o
@@ -495,18 +483,11 @@ Até a v1.25, comandos digitados funcionavam, mas dentro de um programa não. Er
   com uma página inteira (`$9600`). O carregador agora acerta `$73` e `$6F`.
 - **`SOUND`** tem no TK2000 o código do `FLASH` do Apple, que recebia tratamento especial. Agora é um comando comum.
 
-### 6.19 Volumes de até 32 MB e relógio (v1.27)
+### 6.19 Rotinas de guarda fora da tabela de volumes (v1.27)
 
-Com a placa MasterEMU, o TKProdos ganhou dois volumes de até 65.535 blocos (32 MB) no **slot 7**: `CAT,S7`, `PREFIX /TKHD`.
-
-- **Mesmo endereço do Disk II.** Escrever `$7C` em `$C09B` troca o Disk II pelos registradores de bloco da placa; `$80` devolve.
-  O `PRODOS` reconhece a placa lendo `$4D` em `$C09A`, duas vezes. Num Disk II de verdade, esses acessos só escolhem o drive 2 e
-  voltam ao drive 1. Sem a placa, nada muda.
-- **Driver em `$C200`**, na RAM livre sob a ROM. O código (`patcher/volume_v1.29.s`) fica no último bloco do arquivo `PRODOS`, que
-  no original era esparso, e é instalado logo depois da varredura de dispositivos.
-- **Boot direto do volume**, feito pela ROM de boot da placa. O relógio dela também passa a datar os arquivos.
-- **Defeito antigo corrigido.** As rotinas que guardam `$46–$49` ficavam em `$D900`, que é a **tabela de volumes** do ProDOS
-  (4 vagas de 32 bytes). Com dois volumes no ar, a tabela passava por cima delas e o sistema caía. Agora ficam em `$C300`.
+As rotinas que guardam `$46–$49` ficavam em `$D900`, que é a **tabela de volumes** do ProDOS (4 vagas de 32 bytes). Com mais volumes
+no ar, a tabela passava por cima delas e o sistema caía. Agora ficam em `$C300`. A v1.27 também traz código reservado para uso
+futuro, que não muda nada num Disk II comum.
 
 ### 6.20 Bitsy Bye, `BYE` e `STARTUP` (v1.28 e v1.29)
 
@@ -540,10 +521,10 @@ Endereços de **carga** (o `PRODOS` carrega em `$2000`; o offset no arquivo é `
 | varredura | `20 2F FB` → `20 3B FB` | INIT do Apple II+ → SETTXT do TK2000 |
 | `$2337`, `$2346` | `D1` → `C4` | tabelas de carga: destino da imagem do QUIT `$D100` → `$C400` |
 | `$4EAB` | `D1` → `C4` | rotina de cópia do QUIT: origem `$D100` → `$C400` |
-| `$215A` | `20 7B 26` → `20 40 62` | (v1.27) varredura de dispositivos + instalação dos volumes e das rotinas de guarda |
+| `$215A` | `20 7B 26` → `20 40 62` | (v1.27) varredura de dispositivos + instalação das rotinas de guarda |
 | `$2ECE` | `00 DE` → `00 C3` | página global: `JMP $DE00` → `JMP $C300` (entrada via rotina de guarda; `$D900` até a v1.26) |
 | `$30A1` | `A0 BF` → `20 C3` | saída do MLI: `JMP $BFA0` → `JMP $C320` (rotina de reposição) |
-| `$6200…` | bloco esparso → código novo | (v1.27) rotinas de guarda, instalação, driver e relógio |
+| `$6200…` | bloco esparso → código novo | (v1.27) rotinas de guarda, instalação e código reservado |
 | `$60A1` | `ProDOS Error = $` → `TKProdos Err = $` | nome oficial na mensagem de erro (mesmo tamanho) |
 
 > Os valores com `…` indicam que há várias ocorrências ou blocos contíguos; a lista exata e atualizada é a
@@ -654,7 +635,7 @@ $C100-$FFFF  ROM do TK2000 (chave $C05A) ou RAM do kernel (chave $C05B)
 ### 8.2 Kernel (visível com `$C05B`)
 
 ```
-$C200-$C2FF  >> Driver dos volumes e relógio da MasterEMU (código novo) <<
+$C200-$C2FF  >> Reservado (código novo) <<
 $C300-$C344  >> Rotinas de guarda/reposição de $46-$49 e suas variáveis (código novo) <<
 $C400-$C6FF  Imagem do QUIT (realocada; no Apple II+ ficava no banco 2 de $D100)
 $D000-$D6FF  Drivers de disco (Disk II) — $D000 é o primeiro byte do driver
@@ -772,7 +753,6 @@ cada chamada MLI** e usar `--watch` para achar quem escreve num endereço suspei
 - [x] Teste em hardware real: boot, `CAT` e `SAVE` (21/12/2026).
 - [ ] Continuar em hardware real: `BLOAD`, `BSAVE`, e uma unidade de disquete de verdade.
 - [x] Esconder o rastreio de linhas (`#10`) no `RUN` (v1.26).
-- [x] Volumes de até 32 MB, com boot direto (v1.27).
 - [ ] Testar no TK2000 real os comandos de disco em programas.
 - [ ] Traduzir as referências remanescentes (`$C081`, strobes `$C000/$C010`, ID de máquina, tabela de
       dispositivos).
@@ -814,15 +794,12 @@ TKPRODOS/
 │   ├── po2dsk.py                 (converte .po <-> .dsk; origem -> destino)
 │   ├── patch_prodos_v1.29.py     (gera a imagem TKProdos a partir da ProDOS 2.4.3 original)
 │   ├── abertura_v1.29.s / abertura.cfg   (fonte da tela de abertura, ca65/ld65)
-│   ├── volume_v1.29.s / volume.cfg   (driver dos volumes, relógio e rotinas de guarda)
 │   ├── bye_v1.02.s / bye.cfg     (fonte do Bitsy Bye do TK2000)
-│   ├── faz_volume_v1.01.py       (cria um volume de até 32 MB)
 │   └── arquivo/                  (versões anteriores)
 ├── imagens/
 │   ├── ProDOS_2_4_3.po           (imagem original, intacta)
 │   ├── TKProdos_v1.29.po         (imagem remendada; contém também os programas de exemplo do ProDOS)
 │   ├── TKProdos_v1.29.dsk        (mesma imagem em ordem de setores DOS 3.3)
-│   ├── TKHD_v1.29_32MB.zip       (volume de 32 MB pronto, para a MasterEMU)
 │   └── arquivo/                  (imagens anteriores)
 │   ├── TKProdos_v1.29_BitsyBye.po / .dsk   (disco de testes que entra direto no Bitsy Bye)
 ├── aplicativos/
@@ -861,7 +838,7 @@ O **emulador** e suas ferramentas de depuração estão no repositório <https:/
 | v1.24 | texto da abertura |
 | v1.25 | aviso sobre os pontos na tela durante a carga |
 | v1.26 | comandos de disco dentro de programas: `PRINT CHR$(4)`, arquivos de texto, `OPEN`, `RUN` sem `#10` (§6.18) |
-| v1.27 | volumes de até 32 MB e relógio, com a placa MasterEMU; rotinas de guarda fora da tabela de volumes (§6.19) |
+| v1.27 | rotinas de guarda fora da tabela de volumes (§6.19) |
 | v1.28 | Bitsy Bye próprio do TK2000, `BYE` e `STARTUP` (§6.20) |
 | **v1.29** | prompt volta sozinho depois de `CAT`; Bitsy Bye sem tela branca (§6.20) |
 

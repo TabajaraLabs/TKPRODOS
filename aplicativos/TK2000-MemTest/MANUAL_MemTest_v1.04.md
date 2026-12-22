@@ -91,7 +91,7 @@ Antes do menu, o programa grava uma assinatura diferente em cada um dos 8 blocos
 | Item | Situação |
 |---|---|
 | Teste de base, detecção, mapa, contadores, log de erros | validado no emulador (falhas injetadas: bit preso na base e na expansão, com endereço/valor/bit corretos) |
-| Boot da imagem pelo TKDOS (HELLO -> BRUN MEMTEST) e passada completa da base | validado num TK2000 real de 64K, com a interface MasterEMU (21/12/2026) |
+| Boot da imagem pelo TKDOS (HELLO -> BRUN MEMTEST) e passada completa da base | validado num TK2000 real de 64K, com emulador de Disk II (21/12/2026) |
 | Modelo da expansão (modos de $C080-$C08B) | deduzido do esquema; **não confirmado em hardware real** |
 | Efeito da expansão com RAM de bloco I ligada ($C05B) | não verificado (o programa nunca usa os dois ao mesmo tempo) |
 | Tecla para parar | o TK2000 real não tem ESC; desde a v1.02 é Q (ESC só vale em emuladores) |
@@ -109,5 +109,5 @@ Esquema e manual: Microdigital. Emulador usado nos testes: fork de TabajaraLabs/
 
 - **v1.04 (21/12/2026):** aviso de carga. O TKDOS leva uns 15 segundos para carregar o programa, e a tela parada parecia esperar uma tecla.
 - **v1.03 (21/12/2026):** contadores do menu com 6 dígitos (antes apareciam colados a um modelo de zeros; acima de 983.039 erros o menu mostra 999999); segunda linha do menu encurtada, porque passava de 40 colunas; versão, data e hora da montagem acima do endereço do GitHub.
-- **v1.02 (21/12/2026):** pula $C100-$C1FF quando há interface de disco (erro falso visto no TK2000 real de 64K com a MasterEMU); Q no lugar de ESC, também durante a pausa.
+- **v1.02 (21/12/2026):** pula $C100-$C1FF quando há interface de disco (erro falso visto no TK2000 real de 64K); Q no lugar de ESC, também durante a pausa.
 - **v1.01:** primeira versão.
