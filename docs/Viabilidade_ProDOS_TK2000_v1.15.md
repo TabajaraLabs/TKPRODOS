@@ -6,7 +6,7 @@ A v1.24 e a v1.25 só mudam o texto da abertura: linha "DEZ/2026 - TABAJARA LABS
 
 **Situação:** a v1.25 rodou num **TK2000 real de 64K** (interface MasterEMU) em 21/12/2026: abertura limpa, `CAT` e `SAVE`. No simulador também passaram `LOAD`, `LIST` e `RUN`.
 
-- **SETTXT:** `JSR $FB39` passou a `JSR $FB3B` (2 lugares no PRODOS, 1 no QUIT.SYSTEM). Em `$FB39` há dois `$FF`, que o 6502 real executa como uma instrução ilegal de 3 bytes, desalinhando o código. Emuladores que pulam o `$FF` não mostram o erro. Correção de **JCA PHT**, no TK2000 físico (disco `TKProdos_v1.22_fb3b`).
+- **SETTXT:** `JSR $FB39` passou a `JSR $FB3B` (2 lugares no PRODOS, 1 no QUIT.SYSTEM). Em `$FB39` há dois `$FF`, que o 6502 real executa como uma instrução ilegal de 3 bytes, desalinhando o código. Emuladores que pulam o `$FF` não mostram o erro. Correção de **SASI / Phtomas**, no TK2000 físico (disco `TKProdos_v1.22_fb3b`).
 - **Abertura limpa:** o texto do TK2000 é desenhado em `$2000-$3FFF`, onde o PRODOS e o BASIC.SYSTEM são carregados, e isso aparecia como lixo. Agora o bloco 0 lê o bloco 1 (vazio no original), que escreve a abertura, copia para a página 2 de vídeo (`$A000-$BFFF`) e a mostra (`$C055`). O carregador do BASIC.SYSTEM sai de cima da tela (vai para `$1000`, o corpo para `$5000`), devolve a abertura à página 1 (`$C054`) e só então se instala em `$9A00`. Fonte: `porte/abertura_v1.25.s`.
 - **Teste de 80 colunas do Apple IIe** (PRODOS `$223B` e `$2253`): virou NOP, porque trocava a página de vídeo do TK2000.
 - **`LDA #$15 / JSR COUT`** no BASIC.SYSTEM: virou NOP, porque escrevia `DIM` na tela.

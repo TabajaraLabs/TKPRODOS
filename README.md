@@ -437,7 +437,7 @@ carregador depois do boot (`JMP $20A8`, usado por comandos que reinicializam o B
 
 ### 6.16 O SETTXT errado no TK2000 físico
 
-A v1.22 rodava no emulador, mas falhava no TK2000 físico. **JCA PHT** achou a causa e corrigiu três bytes:
+A v1.22 rodava no emulador, mas falhava no TK2000 físico. **SASI / Phtomas** achou a causa e corrigiu três bytes:
 `JSR $FB39` passou a `JSR $FB3B`, em dois pontos do `PRODOS` e um do `QUIT.SYSTEM`.
 
 Na ROM do TK2000, a rotina SETTXT começa em `$FB3B`; os dois bytes antes dela são `$FF $FF`. O 6502 real executa
@@ -787,7 +787,7 @@ O **emulador** e suas ferramentas de depuração estão no repositório <https:/
 | v1.20 | rotinas de guarda movidas para `$D900`; `STA $D000` neutralizado — **gravação funciona** |
 | v1.21 | idêntica à v1.20 na saída; os 128 bytes originais do segmento `$D980` passam a ser **lidos da imagem do usuário** (o patcher não embute mais nenhum trecho do ProDOS) |
 | v1.22 | tela limpa após o boot: rotina de HOME copiada para `$0300` e chamada no fim do gancho de teclado `$2209` (§6.15) |
-| v1.23 | **SETTXT corrigido para `$FB3B`** (JCA PHT), que fez o TKProdos rodar no TK2000 real (§6.16); **abertura limpa** (§6.17) |
+| v1.23 | **SETTXT corrigido para `$FB3B`** (SASI / Phtomas), que fez o TKProdos rodar no TK2000 real (§6.16); **abertura limpa** (§6.17) |
 | v1.24 | texto da abertura |
 | **v1.25** | aviso sobre os pontos na tela durante a carga |
 
@@ -800,7 +800,7 @@ O **emulador** e suas ferramentas de depuração estão no repositório <https:/
   (Apple, Microdigital, e os programas de exemplo da imagem do ProDOS) e foram incluídas por decisão e sob
   responsabilidade do mantenedor.** Elas não estão cobertas por qualquer licença deste projeto; se você for o
   titular de algum desses direitos e quiser a remoção, abra uma *issue*.
-- **Correção do SETTXT (`$FB39` → `$FB3B`)**, que fez o TKProdos rodar no TK2000 físico: **JCA PHT**.
+- **Correção do SETTXT (`$FB39` → `$FB3B`)**, que fez o TKProdos rodar no TK2000 físico: **SASI / Phtomas**.
 - **Emulador de TK2000** © 2024 FBLabs (Fábio Belavenuto), GPL — base do emulador usado nos testes. Os
   créditos foram integralmente mantidos no fork.
 - **Patcher, rotinas de guarda e documentação:** trabalho do projeto Tabajara Labs

@@ -165,7 +165,7 @@ FILE_PATCHES.append((b'BASIC.SYSTEM', 0x217, bytes([0xA9,0x8D,0x60]), bytes([0x4
                      "fim do gancho de teclado $2209: LDA #$8D/RTS -> JMP $0300 (limpa a tela e retorna igual)"))
 
 # v1.23: SETTXT. No TK2000 a rotina comeca em $FB3B; em $FB39 ha dois $FF, que o 6502 real executa como instrucao ilegal de 3 bytes
-# e desalinha o resto (os emuladores pulam). Correcao de JCA PHT, no TK2000 fisico.
+# e desalinha o resto (os emuladores pulam). Correcao de SASI / Phtomas, no TK2000 fisico.
 #
 # v1.23: abertura limpa (fonte: abertura_v1.25.s). O bloco 0 le o bloco 1 (vazio no original) em $1400: ele escreve a abertura, copia
 # para a pagina 2 de video ($A000) e a mostra ($C055). O carregador do BASIC.SYSTEM sai de cima da tela (vai para $1000, e o corpo
