@@ -1,5 +1,7 @@
 # TK2000 MemTest v1.04 — Manual de uso
 
+*[English](MANUAL_MemTest_v1.04_en.md)*
+
 Tabajara Labs · https://github.com/TabajaraLabs/TK2000-MemTest
 
 O MemTest testa a RAM do TK2000: os 64K "normais" da placa-mãe e a expansão de memória de 64K ou 128K (a placa de 4 ou 8 blocos de 16K, esquema TO112 de 04/85). Ele roda de um disquete TKDOS 3.3 que boota direto no programa.
