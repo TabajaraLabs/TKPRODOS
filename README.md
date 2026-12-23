@@ -782,6 +782,29 @@ descartável.**
 Também são bem-vindos: revisão dos remendos, ajuda com as referências remanescentes, e testes em outros
 clones do Apple II+ (a metodologia pode servir para eles).
 
+### 14.1 Como compartilhar e contribuir
+
+O repositório é **público**: para compartilhar, basta enviar o link
+<https://github.com/TabajaraLabs/TKPRODOS>. Quem só quer testar não precisa de conta no GitHub: abre o
+repositório, baixa a imagem de `imagens/` (`.dsk` ou `.po`, conforme o gravador ou emulador de Disk II usado) ou
+o repositório inteiro em **Code → Download ZIP**.
+
+Há três formas de colaborar, da mais simples à mais completa:
+
+1. **Relatar um teste (issue).** Abra uma *issue* em português com o modelo do TK2000, a versão da ROM, a
+   interface de disco, o arquivo usado (nome e versão da imagem) e uma foto da tela. Informar **qual imagem
+   estava montada** evita confusão: a `ProDOS_2_4_3.po` original, sem remendo, também mostra a tela cheia de
+   "lixo" no TK2000.
+2. **Propor uma mudança (fork e pull request).** Faça um *fork*, altere (patcher, documentação, aplicativos) e
+   abra um *pull request*. Gere sempre a imagem pelo patcher (`patcher/patch_prodos_v1.xx.py ORIGEM DESTINO`) e
+   descreva o que mudou e como foi testado (emulador ou hardware real).
+3. **Colaborador direto.** O mantenedor pode convidar a conta do parceiro em *Settings → Collaborators* do
+   repositório, para que ele envie mudanças direto, sem fork.
+
+Regras do projeto: textos e commits em **português**; cada alteração do patcher ganha um **número de versão novo**
+(três dígitos, por exemplo `1.30`) e a versão anterior vai para a pasta `arquivo/`; o conteúdo novo fica sob a
+mesma licença CC BY‑NC 4.0 (§17) e deve citar a origem de qualquer material de terceiros.
+
 ---
 
 ## 15. Estrutura do repositório
@@ -856,8 +879,10 @@ O **emulador** e suas ferramentas de depuração estão no repositório <https:/
   créditos foram integralmente mantidos no fork.
 - **Patcher, rotinas de guarda e documentação:** trabalho do projeto Tabajara Labs
   (<https://tabalabs.com.br>), desenvolvido com assistência do Claude (Anthropic).
-- **Licença deste repositório:** *a definir pelo mantenedor.* Enquanto nenhuma licença for adicionada, valem
-  os direitos autorais padrão sobre o conteúdo original deste repositório.
+- **Licença deste repositório:** o conteúdo original (patcher, rotinas de guarda, documentação, aplicativos de
+  Tabajara Labs) está sob **CC BY‑NC 4.0**: uso livre, inclusive em outros projetos, desde que citada a origem
+  (Tabajara Labs) e sem fins comerciais. Resumo em [`LICENCA.md`](LICENCA.md); texto legal em `LICENSE`. O
+  material de terceiros (ProDOS, ROMs, programas de exemplo) **não** é coberto e mantém seus próprios direitos.
 - **Marcas:** Apple, Apple II, Applesoft e ProDOS são marcas da Apple Inc.; TK2000 e Microdigital pertencem
   aos respectivos titulares. O uso aqui é apenas para identificar compatibilidade.
 
